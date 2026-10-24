@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ゲーム企画書メーカー</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+  /* レイアウト：方眼紙の企画シート。上で「ゲーム／Webアプリ」を選び、左にメモ、右に4段階の指示文 */
+  :root {
+    --paper: #f4f6f9;
+    --grid: #dde3ec;
+    --sheet: #ffffff;
+    --ink: #1b2333;
+    --ink-soft: #5a6478;
+    --line: #c9d1de;
+    --accent: #2f4fd8;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3e8fb;
+    --marker: #fff2a8;
+    --warn: #b4401f;
+    --ok: #2f9e5a;
+    --code-bg: #1b2333;
+    --code-ink: #e6eaf2;
+    --font-display: "DotGothic16", "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #11151d; --grid: #1c2230; --sheet: #181e29; --ink: #e6eaf2; --ink-soft: #9aa5ba;
+      --line: #2e3748; --accent: #8ea3ff; --accent-ink: #0e1430; --accent-soft: #232c48;
+      --marker: #4a4320; --warn: #ff9b7a; --ok: #5fd08a; --code-bg: #0c0f15; --code-ink: #e6eaf2;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #11151d; --grid: #1c2230; --sheet: #181e29; --ink: #e6eaf2; --ink-soft: #9aa5ba;
+    --line: #2e3748; --accent: #8ea3ff; --accent-ink: #0e1430; --accent-soft: #232c48;
+    --marker: #4a4320; --warn: #ff9b7a; --ok: #5fd08a; --code-bg: #0c0f15; --code-ink: #e6eaf2;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-block: 28px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 20px;
+  }
+
+  header { display: grid; gap: 6px; }
+  .eyebrow { font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 0.12em; color: var(--accent); }
+  h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.2; margin: 0; text-wrap: balance; }
+  .lead { margin: 0; color: var(--ink-soft); max-width: 66ch; }
+
+  /* 作るもの（ゲーム／Webアプリ） */
+  .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mode {
+    font: inherit; text-align: left; cursor: pointer;
+    background: var(--sheet); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 16px; display: grid; gap: 2px; min-width: 0;
+  }
+  .mode:hover { border-color: var(--accent); }
+  .mode[aria-pressed="true"] { border: 2px solid var(--accent); padding: 11px 15px; background: var(--accent-soft); }
+  .mode b { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; }
+  .mode span { font-size: 0.8rem; color: var(--ink-soft); }
+
+  .notice { background: var(--sheet); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+  .notice strong { color: var(--ink); }
+
+  /* 前に作ったもの */
+  .legacy { background: var(--sheet); border: 2px solid var(--accent); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+  .legacy h2 { font-family: var(--font-display); font-weight: 400; font-size: 1rem; margin: 0; }
+  .legacy p { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
+  .legacy-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .legacy-item strong { font-size: 0.9rem; margin-right: 4px; }
+  .legacy iframe { display: block; width: 100%; height: 480px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start; }
+  @media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+
+  /* 入力 */
+  form.panel { padding: 20px; display: grid; gap: 20px; }
+  .group { display: grid; gap: 12px; }
+  .group-title { font-family: var(--font-display); font-weight: 400; font-size: 0.95rem; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+  .group-title small { font-family: var(--font-body); font-size: 0.75rem; color: var(--ink-soft); }
+  .field { display: grid; gap: 4px; min-width: 0; }
+  .field label, .field .label { font-weight: 700; font-size: 0.88rem; }
+  .hint { font-size: 0.78rem; color: var(--ink-soft); }
+  input[type="text"], textarea {
+    font: inherit; font-size: 0.92rem; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+    padding: 8px 10px; width: 100%;
+  }
+  textarea { resize: vertical; min-height: 4.2em; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font: inherit; font-size: 0.78rem; padding: 2px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); cursor: pointer;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+  details { border-top: 1px dashed var(--line); padding-top: 14px; }
+  summary { cursor: pointer; font-family: var(--font-display); font-size: 0.95rem; }
+  details[open] summary { margin-bottom: 12px; }
+
+  /* 2D・3D */
+  .dims { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .dim {
+    font: inherit; text-align: left; cursor: pointer; background: var(--paper); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; min-width: 0;
+  }
+  .dim:hover { border-color: var(--accent); }
+  .dim[aria-pressed="true"] { border: 2px solid var(--accent); padding: 7px 9px; background: var(--accent-soft); }
+  .dim b { font-size: 0.9rem; }
+  .dim span { font-size: 0.72rem; color: var(--ink-soft); line-height: 1.4; }
+
+  /* ゲームの型 */
+  .patterns { display: grid; gap: 10px; }
+  .pat-cat { font-size: 0.78rem; color: var(--ink-soft); font-weight: 700; margin: 0 0 4px; }
+  .pat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  @media (max-width: 420px) { .pat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pat {
+    font: inherit; text-align: left; cursor: pointer;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; display: grid; gap: 2px; min-width: 0;
+  }
+  .pat:hover { border-color: var(--accent); }
+  .pat[aria-pressed="true"] { border: 2px solid var(--accent); padding: 7px 9px; background: var(--accent-soft); }
+  .pat b { font-size: 0.85rem; line-height: 1.4; }
+  .pat span { font-size: 0.72rem; color: var(--ink-soft); line-height: 1.4; }
+  .pat-free { justify-self: start; }
+
+  .app-flow { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; font-size: 0.88rem; }
+  .app-flow b { display: block; }
+  .app-flow span { color: var(--ink-soft); font-size: 0.8rem; }
+
+  .form-msg { font-size: 0.82rem; color: var(--ok); min-height: 1.2em; margin: 0; }
+  button {
+    font: inherit; font-size: 0.9rem; padding: 8px 14px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--sheet); color: var(--ink); cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .ghost { background: transparent; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* 指示文 */
+  .out { display: grid; position: sticky; top: max(12px, env(safe-area-inset-top, 0px)); }
+  @media (max-width: 880px) { .out { position: static; } }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .tab {
+    font: inherit; font-size: 0.82rem; cursor: pointer; border: none; border-radius: 0;
+    background: transparent; color: var(--ink-soft); padding: 10px 4px; display: grid; gap: 0; text-align: center;
+    border-bottom: 3px solid transparent; min-width: 0;
+  }
+  .tab .n { font-family: var(--font-display); font-size: 0.72rem; }
+  .tab[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
+  .tab-body { padding: 16px; display: grid; gap: 12px; min-width: 0; }
+  .stage-desc { margin: 0; font-size: 0.88rem; }
+  .stage-file { font-size: 0.8rem; color: var(--ink-soft); margin: 0; }
+  .stage-file code { font-family: var(--font-mono); background: var(--paper); padding: 1px 5px; border-radius: 3px; }
+  .prompt {
+    width: 100%; min-height: 380px; resize: vertical;
+    background: var(--code-bg); color: var(--code-ink);
+    border: none; border-radius: 8px; padding: 12px;
+    font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.6;
+  }
+  .meta { font-size: 0.78rem; color: var(--ink-soft); }
+  .copy-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GAME &amp; APP PLAN MAKER</div>
+    <h1>ゲーム企画書メーカー</h1>
+    <p class="lead">作りたいものを選んで、メモを書くだけ。AIに貼る指示文が4つできます。企画 → 設計図 → デザイン見本 → 完成の順に貼っていくと、AIがフォルダを作り、ファイルを1つずつ保存しながら仕上げます。このページはAIを呼ばないので、アカウントもお金もいりません。</p>
+  </header>
+
+  <div class="modes" role="group" aria-label="作るもの">
+    <button type="button" class="mode" data-mode="game" aria-pressed="true"><b>ゲーム</b><span>型を選んでメモを書く → 企画書から完成まで</span></button>
+    <button type="button" class="mode" data-mode="app" aria-pressed="false"><b>Webアプリ</b><span>AIが面談して、あなた専用のアプリを決める</span></button>
+  </div>
+
+  <p class="notice"><strong>使うAI：</strong>ファイルを作って保存できるAI（Claude Code、Antigravity など）で使ってください。指示文を1つ貼り、終わったら次の指示文を貼ります。4つとも同じフォルダで作業するので、途中で日を空けても続きから進められます。</p>
+
+  <section class="legacy" id="legacy" hidden aria-label="前に作ったもの">
+    <h2>前にこのページで作ったものが残っています</h2>
+    <p>このブラウザの中にだけ入っています。保存がまだなら、ここから保存してください。</p>
+    <div id="legacy-list"></div>
+  </section>
+
+  <div class="layout">
+    <form class="panel" id="form" autocomplete="off">
+      <!-- ゲーム用の入力 -->
+      <div class="group" data-for-mode="game">
+        <h2 class="group-title">2D？ 3D？</h2>
+        <div class="dims" id="dims">
+          <button type="button" class="dim" data-dim="2D" aria-pressed="true"><b>2D</b><span>平面の画面。軽くて作りやすい。初めてならこちら</span></button>
+          <button type="button" class="dim" data-dim="3D" aria-pressed="false"><b>3D</b><span>立体の画面。見た目は迫力があるが、作るのは少し大変</span></button>
+        </div>
+      </div>
+
+      <div class="group" data-for-mode="game">
+        <h2 class="group-title">ゲームの型を選ぶ <small>選ぶと下に例が入ります。あとで書き換えてOK</small></h2>
+        <div class="patterns" id="patterns"></div>
+        <button type="button" class="chip pat-free" id="pat-free" aria-pressed="false">型を使わない（自由に書く）</button>
+      </div>
+
+      <div class="group" data-for-mode="game">
+        <h2 class="group-title">メモ <small>空欄はAIが面談で聞いてくれます</small></h2>
+        <div class="field">
+          <label for="idea">どんなゲーム？</label>
+          <textarea id="idea" rows="3" placeholder="例：落ちてくる星をタップで集めて、星座を完成させるパズル"></textarea>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="genre">ジャンル</label>
+            <input type="text" id="genre" placeholder="例：パズル">
+          </div>
+          <div class="field">
+            <label for="platform">遊ぶ環境</label>
+            <input type="text" id="platform" placeholder="例：スマホのブラウザ">
+            <div class="chips" data-for="platform">
+              <button type="button" class="chip">PCブラウザ</button>
+              <button type="button" class="chip">スマホブラウザ</button>
+              <button type="button" class="chip">PCとスマホ両方</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fun">いちばん楽しい瞬間</label>
+          <textarea id="fun" rows="2" placeholder="例：星が5つつながった瞬間、線が光って星座の絵が浮かび上がる"></textarea>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="goal">目的（何をしたらクリア？）</label>
+            <input type="text" id="goal" placeholder="例：制限時間内に星座を3つ完成させる">
+          </div>
+          <div class="field">
+            <label for="obstacle">じゃまするもの</label>
+            <input type="text" id="obstacle" placeholder="例：ときどき流れ星が線を切ってしまう">
+          </div>
+        </div>
+        <div class="field">
+          <label for="controls">操作方法</label>
+          <input type="text" id="controls" placeholder="例：タップだけ">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="playtime">1回のプレイ時間</label>
+            <input type="text" id="playtime" placeholder="例：3分">
+          </div>
+          <div class="field">
+            <label for="look">見た目・雰囲気</label>
+            <input type="text" id="look" placeholder="例：夜空、やさしい色合い">
+            <div class="chips" data-for="look">
+              <button type="button" class="chip">明るくポップ</button>
+              <button type="button" class="chip">レトロなドット絵風</button>
+              <button type="button" class="chip">シンプルで落ち着いた色</button>
+              <button type="button" class="chip">暗めでかっこいい</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="target">誰に遊んでほしい？</label>
+          <input type="text" id="target" placeholder="例：すき間時間に遊びたい学生">
+          <div class="chips" data-for="target">
+            <button type="button" class="chip">自分と同じ学生</button>
+            <button type="button" class="chip">ゲームが苦手な人</button>
+            <button type="button" class="chip">すき間時間に遊びたい人</button>
+            <button type="button" class="chip">友達・家族</button>
+          </div>
+        </div>
+      </div>
+
+      <details data-for-mode="game">
+        <summary>作る人のこと（任意）</summary>
+        <div class="group">
+          <div class="row2">
+            <div class="field">
+              <label for="time">制作にかけられる時間</label>
+              <input type="text" id="time" placeholder="例：休日2時間×2週間">
+              <div class="chips" data-for="time">
+                <button type="button" class="chip">週末だけ</button>
+                <button type="button" class="chip">毎日30分</button>
+                <button type="button" class="chip">1週間集中</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="skill">自分の経験</label>
+              <input type="text" id="skill" placeholder="例：ゲーム制作は初めて">
+              <div class="chips" data-for="skill">
+                <button type="button" class="chip">ゲーム制作は初めて</button>
+                <button type="button" class="chip">AIで小さなゲームを作ったことがある</button>
+                <button type="button" class="chip">プログラムを少し書ける</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="purpose">作る目的</label>
+            <input type="text" id="purpose" placeholder="例：作り方の練習">
+            <div class="chips" data-for="purpose">
+              <button type="button" class="chip">作り方の練習</button>
+              <button type="button" class="chip">公開して遊んでもらう</button>
+              <button type="button" class="chip">友達と遊ぶ</button>
+              <button type="button" class="chip">作品集（ポートフォリオ）にする</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="budget">使えるお金</label>
+            <input type="text" id="budget" placeholder="例：0円（無料のツールと素材だけ）">
+          </div>
+          <div class="field">
+            <label for="unique">似たゲームとの違い・こだわり</label>
+            <textarea id="unique" rows="2" placeholder="例：星座の神話が1つずつ読める"></textarea>
+          </div>
+          <div class="field">
+            <label for="publish">公開先・無料か有料か</label>
+            <input type="text" id="publish" placeholder="例：PLiCyで無料公開">
+          </div>
+          <div class="field">
+            <label for="reference">参考にしたもの</label>
+            <input type="text" id="reference" placeholder="例：昔遊んだ落ちものパズル">
+          </div>
+          <div class="field">
+            <label for="notes">その他メモ</label>
+            <textarea id="notes" rows="2" placeholder="例：初めて作るゲームなので、小さく作りたい"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <div class="actions" data-for-mode="game">
+        <button type="button" class="ghost" id="clear">メモを全部消す</button>
+      </div>
+
+      <!-- Webアプリ用の入力 -->
+      <div class="group" data-for-mode="app" hidden>
+        <h2 class="group-title">Webアプリの作り方 <small>メモはいりません。AIが面談してくれます</small></h2>
+        <ol class="app-flow">
+          <li><b>面談</b><span>AIが質問して、あなたが困っていることを聞き出し、作るアプリを1つ決めます</span></li>
+          <li><b>設計図</b><span>画面・使う流れ・記録するもの・「できたと言える条件」をまとめます</span></li>
+          <li><b>デザイン見本</b><span>同じ画面を3つのデザインで見比べて、1つ選びます</span></li>
+          <li><b>完成</b><span>アプリを作り、「できたと言える条件」を1つずつ確かめてから報告します</span></li>
+        </ol>
+        <div class="field">
+          <label for="app_note">最初に伝えておきたいこと（任意）</label>
+          <textarea id="app_note" rows="3" placeholder="例：バイトのシフトの管理で困っている／スマホで使いたい"></textarea>
+          <span class="hint">書いておくと、面談がそこから始まります。空欄でも大丈夫です。</span>
+        </div>
+      </div>
+
+      <p class="form-msg" id="msg" role="status"></p>
+    </form>
+
+    <section class="panel out" aria-label="AIに貼る指示文">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-stage="0" aria-selected="true"><span class="n">1</span><span class="tab-name">企画</span></button>
+        <button type="button" class="tab" role="tab" data-stage="1" aria-selected="false"><span class="n">2</span><span class="tab-name">設計図</span></button>
+        <button type="button" class="tab" role="tab" data-stage="2" aria-selected="false"><span class="n">3</span><span class="tab-name">デザイン</span></button>
+        <button type="button" class="tab" role="tab" data-stage="3" aria-selected="false"><span class="n">4</span><span class="tab-name">完成</span></button>
+      </div>
+      <div class="tab-body">
+        <p class="stage-desc" id="stage-desc"></p>
+        <p class="stage-file" id="stage-file"></p>
+        <textarea class="prompt" id="prompt" readonly aria-label="指示文"></textarea>
+        <div class="copy-row">
+          <span class="meta" id="meta"></span>
+          <div class="actions">
+            <button type="button" id="save-prompt" hidden>テキストで保存</button>
+            <button type="button" class="primary" id="copy">コピーする</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  // ---------- ゲームの型（ここに1つ足すと、型を増やせます） ----------
+  const PATTERNS = [
+    { id: "falling", cat: "パズル系", name: "落ちものパズル", short: "そろえて列を消す",
+      fill: { genre: "パズル（落ちもの）", idea: "上から落ちてくるブロックを動かして並べ、横一列がそろったら消えるパズル",
+        fun: "横一列がそろった瞬間、まとめて消えて、上のブロックがストンと落ちる",
+        goal: "できるだけ長く続けて、高いスコアを取る", obstacle: "ブロックが上まで積み上がるとゲームオーバー。だんだん落ちるのが速くなる",
+        controls: "矢印キー（スマホは画面下のボタン）", playtime: "3〜5分" },
+      mvp: "1〜2種類の形だけで、落とす・左右に動かす・そろった列を消す・積み上がったら終わり、まで",
+      pitfalls: ["回転したときに壁やブロックにめりこむ", "列を消したあと、上のブロックの落ち方がずれる", "スマホで操作しにくい"],
+      build: ["盤面は横8×縦14マスくらいの表で管理する", "一定の間隔で1マスずつ落とす。動かす前に「動いた先が空いているか」を必ず確かめる", "消した列の数で点数を増やす（2列以上同時はボーナス）", "スマホ用に、左・右・回転・下の4つの大きなボタンを画面下に置く"] },
+    { id: "match3", cat: "パズル系", name: "3つそろえて消す", short: "入れ替えて連鎖",
+      fill: { genre: "パズル（3つそろえる）", idea: "隣どうしのブロックを入れ替えて、同じ色を3つ以上そろえて消すパズル",
+        fun: "1回の入れ替えで連鎖が起きて、次々と消えていく",
+        goal: "決められた手数の中で、点数を目標まで上げる", obstacle: "入れ替えられる回数（手数）が限られている",
+        controls: "2つのブロックを順番にタップ（クリック）して入れ替える", playtime: "3〜5分" },
+      mvp: "6×6の盤面と5色、入れ替え・3つ以上で消す・上から補充・連鎖・手数と点数、まで",
+      pitfalls: ["そろわない入れ替えを元に戻し忘れる", "補充したときに、最初からそろってしまう", "連鎖の確認が止まらなくなる"],
+      build: ["盤面は6×6マスの表。始めた時点でそろっている所がないように作る", "入れ替え → そろったか確認 → 消す → 上から詰める → 補充 → もう一度確認、をくり返す（これが連鎖）", "そろわない入れ替えは元に戻す", "消える・落ちる動きは0.2秒ほどの短い動きにする"] },
+    { id: "connect", cat: "パズル系", name: "線でつなぐ", short: "なぞって消す",
+      fill: { genre: "パズル（つなげる）", idea: "同じ色の点を指でなぞってつなぎ、消していくパズル",
+        fun: "長くつないだ線を離した瞬間、まとめて弾けて消える",
+        goal: "制限時間内に、できるだけ多くつないで消す", obstacle: "制限時間。上下左右にしかつなげない",
+        controls: "ドラッグ（スワイプ）でなぞる", playtime: "1〜3分" },
+      mvp: "点の並んだ盤面、同じ色を上下左右になぞる、3つ以上で消す、補充、制限時間、点数、まで",
+      pitfalls: ["なぞる判定がきびしすぎて、スマホで難しい", "一度通った点に戻れない"],
+      build: ["点は7×7マスくらいに並べ、指の位置から一番近い点を選ぶ（反応する範囲は点より少し大きく）", "なぞった点を順番に覚え、ひとつ前の点に戻ったら取り消せるようにする", "つないだ数が多いほど点数を大きくする（例：数×数）", "マウスと指の操作を、同じしくみで受け取る"] },
+
+    { id: "dodge", cat: "アクション系", name: "よけるゲーム", short: "降ってくる物をよける",
+      fill: { genre: "アクション（よける）", idea: "上から降ってくるものを、左右に動いてよけ続けるゲーム",
+        fun: "ぶつかる寸前で、ギリギリよけられたとき",
+        goal: "できるだけ長く生き残る（生きた時間が点数）", obstacle: "降ってくる物がだんだん速く、多くなる",
+        controls: "矢印キー（スマホは指で左右に動かす）", playtime: "1分以内" },
+      mvp: "自分（丸か四角）、降ってくる物、当たったら終わり、生きた時間の表示、だんだん難しくなる、まで",
+      pitfalls: ["当たったかどうかの判定が見た目より大きくて、理不尽に感じる", "最初から難しすぎる"],
+      build: ["当たったかどうかの判定は、見た目より少し小さくする（プレイヤーにやさしく）", "10秒ごとに、降る速さと出てくる間隔を少しずつ上げる", "ギリギリでよけたら「ニアミス！」のボーナスを出す", "最高記録を保存して、次に開いたときも表示する"] },
+    { id: "platformer", cat: "アクション系", name: "横スクロールのジャンプ", short: "穴をこえてゴールへ",
+      fill: { genre: "アクション（横スクロール）", idea: "キャラクターがジャンプで穴や敵をこえて、ゴールを目指す横スクロールのゲーム",
+        fun: "大きな穴を、ギリギリのジャンプで飛びこえたとき",
+        goal: "ステージの右はしのゴールにたどり着く", obstacle: "穴、動く敵、とげ",
+        controls: "矢印キーで移動、スペースでジャンプ（スマホは画面のボタン）", playtime: "3〜5分" },
+      mvp: "1ステージ（画面3〜4枚分）、移動・ジャンプ・重力、足場、穴に落ちたらやり直し、ゴール、まで",
+      pitfalls: ["床や壁にめりこむ", "壁にくっついて動けなくなる", "ジャンプが重くて気持ちよくない"],
+      build: ["ステージは文字の地図で作る（例：'#'が床、'^'がとげ、'G'がゴール）。あとで作り変えやすい", "重力・ジャンプの強さ・移動の速さは、調整用の数字で変えられるようにする", "ボタンを押す長さで、ジャンプの高さが変わるようにする", "画面はキャラクターを追いかけて横に動く"] },
+    { id: "runner", cat: "アクション系", name: "走り続けるランナー", short: "1ボタンでジャンプ",
+      fill: { genre: "アクション（ランナー）", idea: "自動で走り続けるキャラクターを、ジャンプだけで操作して障害物をこえるゲーム",
+        fun: "続けて出てくる障害物を、リズムよくこえ続けられたとき",
+        goal: "できるだけ遠くまで走る（距離が点数）", obstacle: "障害物。走る速さがだんだん上がる",
+        controls: "タップ・クリック・スペースでジャンプ（1ボタン）", playtime: "1分以内" },
+      mvp: "地面、自動で走るキャラクター、ジャンプ、ランダムな障害物、当たったら終わり、距離の表示、だんだん速く、まで",
+      pitfalls: ["飛びこえられない並び方の障害物が出てしまう", "速くなりすぎて遊べなくなる"],
+      build: ["障害物どうしの間かくは、その時の速さでジャンプしてこえられる長さ以上にする", "背景を2〜3枚重ねて、遠くほどゆっくり動かす（奥行きが出る）", "1ボタンだけで遊べるようにする", "最高記録を保存して、次に開いたときも表示する"] },
+
+    { id: "shooter", cat: "シューティング・タイミング系", name: "縦シューティング", short: "撃って倒す",
+      fill: { genre: "シューティング", idea: "自分の機体を動かして弾を撃ち、敵を倒していくシューティング",
+        fun: "敵がまとめて爆発して、画面に粒が散るとき",
+        goal: "敵を倒して点数を稼ぎ、最後にボスを倒す", obstacle: "敵の弾。3回当たると終わり",
+        controls: "矢印キーで移動・弾は自動で撃つ（スマホは指で機体を動かす）", playtime: "3〜5分" },
+      mvp: "自機の移動、自動で弾を撃つ、まっすぐ来る敵、当たったら倒れる・ダメージ、体力、点数、まで",
+      pitfalls: ["画面の外に出た弾や敵を消し忘れて、だんだん重くなる", "敵の弾が速すぎる"],
+      build: ["画面の外に出た弾や敵は消す（重くならないように）", "敵の出かたは「何秒後に、どの種類が、どこから」の表にまとめて、あとで調整しやすくする", "当たったときは、敵が白く光る・小さな爆発・短い効果音、の3つを入れる", "スマホでは、指の位置に機体が少し遅れてついていくようにする"] },
+    { id: "timing", cat: "シューティング・タイミング系", name: "タイミングよく押す", short: "ピタッと止める",
+      fill: { genre: "タイミング", idea: "動いているゲージが、ちょうどいい位置に来た瞬間に押すゲーム",
+        fun: "ど真ん中でピタッと止められたとき",
+        goal: "10回の挑戦で、合計点を競う", obstacle: "ゲージの動きがだんだん速く、不規則になる",
+        controls: "タップ・クリック・スペース（1ボタン）", playtime: "1分以内" },
+      mvp: "左右に動くゲージ、押したら止まる、中心からの近さで点数（PERFECT・GOOD・MISS）、10回で結果、まで",
+      pitfalls: ["押してから反応するまでに遅れがある", "判定の幅がきびしすぎる"],
+      build: ["押した瞬間の位置で判定し、表示が遅れないようにする", "判定は PERFECT・GOOD・MISS の3段階。幅は調整用の数字で変えられるようにする", "PERFECTのときは、文字を大きく出す・画面を少し揺らす・高い音を鳴らす", "回数が進むごとに速さを上げる"] },
+    { id: "rhythm", cat: "シューティング・タイミング系", name: "リズムゲーム", short: "4レーンで叩く",
+      fill: { genre: "リズム", idea: "4つのレーンを流れてくる印を、ラインに重なった瞬間に押すリズムゲーム",
+        fun: "PERFECTが続いて、コンボの数字がどんどん大きくなるとき",
+        goal: "1曲（約60秒）を、ミスを少なく叩ききる", obstacle: "印が多い・速い部分",
+        controls: "キーボードの D・F・J・K（スマホは画面下の4つのボタン）", playtime: "1〜2分" },
+      mvp: "4レーン、上から流れる印、判定ライン、PERFECT・GOOD・MISS、コンボ、結果画面。曲は音のファイルを使わず、その場で作る簡単なリズム、まで",
+      pitfalls: ["音と見た目がずれる", "音楽ファイルを使おうとして、著作権の問題が出る"],
+      build: ["曲は音楽ファイルを使わず、ブラウザの音を作る機能で、テンポに合わせた短い音（ドラムのような音）を鳴らす", "印は「何拍目に、どのレーン」の一覧で作る", "音と印がずれないように、音の時計を基準にして動かす", "スタートボタンを押したあとで音を鳴らし始める（ブラウザの決まり）"] },
+
+    { id: "clicker", cat: "かんたん系", name: "クリッカー（放置）", short: "増やして強化",
+      fill: { genre: "クリッカー（放置）", idea: "クリックしてポイントを集め、そのポイントで強化を買って、どんどん増やしていくゲーム",
+        fun: "強化を買った瞬間、ポイントの増えるスピードが目に見えて上がる",
+        goal: "目標のポイント（例：100万）に届く", obstacle: "強化の値段がだんだん高くなる",
+        controls: "クリック・タップだけ", playtime: "10分以上（少しずつ遊ぶ）" },
+      mvp: "大きなボタン、ポイント表示、強化3種類（クリックの力アップ1つ・自動で増える2つ）、値段が上がる、目標達成の画面、まで",
+      pitfalls: ["数字が大きくなりすぎて表示が崩れる", "強化が強すぎて、すぐ終わってしまう"],
+      build: ["強化の値段は「前の値段×1.15」のように少しずつ上げる", "大きな数字は「1.2万」「3.4億」のように短く表示する", "進み具合を保存して、閉じても続きから遊べるようにする", "押すたびに、数字がポンと飛び出す動きを入れる"] },
+    { id: "quiz", cat: "かんたん系", name: "クイズ", short: "4択で答える",
+      fill: { genre: "クイズ", idea: "4つの選択肢から正しい答えを選ぶクイズゲーム",
+        fun: "連続正解が続いて、最後に全問正解のお祝いが出るとき",
+        goal: "10問中、できるだけ多く正解する", obstacle: "1問ごとの制限時間",
+        controls: "クリック・タップだけ", playtime: "3〜5分" },
+      mvp: "問題10問、4択、正解・不正解の表示、制限時間、結果画面（何問正解か）、まで",
+      pitfalls: ["問題の答えが間違っている", "毎回同じ順番で飽きる"],
+      build: ["問題は「問題文・選択肢4つ・正解・解説」の一覧にして、あとから足しやすくする", "問題と選択肢の順番は、毎回シャッフルする", "答えたら、正解の選択肢を緑にして、短い解説を出す", "問題の内容が正しいかは、作者があとで確認する（AIがまちがえることがあるため）"] },
+    { id: "novel", cat: "かんたん系", name: "選択肢で進むノベル", short: "選んで物語が分かれる",
+      fill: { genre: "ノベル（アドベンチャー）", idea: "文章を読み進め、ときどき出る選択肢で物語が分かれるノベルゲーム",
+        fun: "自分の選んだ選択肢で、思っていなかった結末にたどり着いたとき",
+        goal: "結末（エンディング）を全部見つける", obstacle: "選び方によってはバッドエンドになる",
+        controls: "クリック・タップで文章を進め、選択肢をタップする", playtime: "5〜10分" },
+      mvp: "場面3〜5つ、選択肢2回、結末2〜3種類、1文字ずつ表示、見た結末の一覧、まで",
+      pitfalls: ["物語が長くなりすぎて、作り終わらない", "分かれ道がこんがらがる"],
+      build: ["物語は「場面・文章・選択肢と、その先の場面」の一覧で書く", "文字は1文字ずつ表示し、タップで全部表示 → もう一度タップで次へ", "背景は色のグラデーションや絵文字で雰囲気を出す", "見た結末を保存して、タイトル画面に表示する"] }
+  ];
+
+  const MEMO_FIELDS = ["idea", "genre", "platform", "fun", "goal", "obstacle", "controls", "playtime", "look", "target",
+    "time", "skill", "purpose", "budget", "unique", "publish", "reference", "notes"];
+  const SAVE_FIELDS = [...MEMO_FIELDS, "app_note"];
+  const LABELS = {
+    idea: "どんなゲーム？", genre: "ジャンル", platform: "遊ぶ環境", fun: "いちばん楽しい瞬間",
+    goal: "目的（クリア条件）", obstacle: "じゃまするもの", controls: "操作方法", playtime: "1回のプレイ時間",
+    look: "見た目・雰囲気", target: "遊んでほしい人", time: "制作にかけられる時間", skill: "作者の経験",
+    purpose: "作る目的", budget: "使えるお金", unique: "似たゲームとの違い・こだわり",
+    publish: "公開先・無料か有料か", reference: "参考にしたもの", notes: "その他メモ"
+  };
+  const STORE_KEY = "game-plan-maker:v3";
+  const OLD_KEY = "game-plan-maker:v2";
+
+  const state = { mode: "game", dim: "2D", pattern: "", stage: 0 };
+  const patternById = id => PATTERNS.find(p => p.id === id) || null;
+  const val = id => $(id).value.trim();
+  const list = arr => arr.map(s => "- " + s).join("\n");
+
+  // ---------- ゲームの指示文（4段階） ----------
+  function gameMemo() {
+    const p = patternById(state.pattern);
+    return [
+      `- ゲームの型：${p ? p.cat + "／" + p.name : "（指定なし）"}`,
+      `- 2Dか3Dか：${state.dim}`,
+      ...MEMO_FIELDS.map(id => `- ${LABELS[id]}：${val(id) || "（未入力）"}`)
+    ].join("\n");
+  }
+  function patternNote(withBuild) {
+    const p = patternById(state.pattern);
+    if (!p) return "";
+    return `
+【参考：「${p.name}」の型について】
+- 最初に作る範囲の目安：${p.mvp}
+- この型でよくある失敗：
+${list(p.pitfalls).replace(/^/gm, "  ")}${withBuild ? `
+- 作るときのポイント：
+${list(p.build).replace(/^/gm, "  ")}` : ""}
+`;
+  }
+  function techNote() {
+    return state.dim === "3D"
+      ? "3D。立体の画面を作るための道具「three.js」を、インターネットから読み込んで使う（遊ぶときはインターネットにつながっている必要がある）"
+      : "2D。道具は何も読み込まず、ブラウザだけで動くように作る（インターネットがなくても遊べる）";
+  }
+
+  const GAME_STAGES = [
+    { tab: "企画", file: "01_企画書.md",
+      desc: "AIがメモを読んで、足りないことだけを質問し、企画書を作ります。タイトルを選ぶと、ゲームのフォルダができます。",
+      build: () => `あなたは、私専用のゲームを一緒に考える企画のプロです。
+私はプログラミングの知識がありません。専門用語は使わないでください。
+
+下の「私のメモ」をもとに、私が作るゲームの企画書を作ってください。
+ゴールは、あなたが私の代わりにこのゲームを作れるくらい、ゲームの中身がはっきりすることです。
+
+【私のメモ】
+${gameMemo()}
+${patternNote(false)}
+【企画書で必ずはっきりさせること】※全部そろうまで次に進まないでください
+1. いちばん楽しい瞬間：プレイヤーが何をした瞬間に、どう感じるか
+2. ルール：何をしたらクリア（または終わり）か、何がじゃまをするか
+3. 1回の流れ：始め → 盛り上がり → 終わり と、1回の長さ
+4. 操作：パソコンとスマホで、それぞれどう操作するか
+5. 見た目：2Dか3Dか、どんな雰囲気か
+6. 最初に作る範囲：絶対に入れたいこと1つ と、あとで足せばいいこと
+
+【質問のルール】
+- メモに書いてあることは、もう一度聞かない（二度聞き禁止）
+- 足りないこと・あいまいなことだけを聞く。質問は1つずつ。選択肢を出せる質問ツールがあれば使う
+- 私の答えがあいまいなとき（「なんとなく」「いろいろ」など）は、次に進まず、その場で掘り下げる
+- 1つ決まるたびに「つまり◯◯ということですね」と言い換えて確認する。私が「そう」と言うまで、確定にしない
+- 質問の数に上限はない。ただし、6つそろったらすぐ次へ進む。ダラダラ聞き続けない
+
+【6つそろったら】
+1. 集めた内容を「企画メモ」として見せる（6項目を私の言葉で）
+2. 抜けや思い込みがないか自分で点検する。怪しければ追加で1〜2問
+3. 企画書を書く。中身は次のとおり
+   - タイトル案（3つ。それぞれ一言で理由）
+   - ゲームの概要（3〜4文）
+   - 誰に向けたゲームか
+   - いちばん楽しい瞬間
+   - ルールと1回の流れ
+   - 操作と、操作したときの反応（音・動き）
+   - 飽きさせない工夫（作る量を増やしすぎずにできるものを2〜3個）
+   - 最初に作る範囲と、あとで足す機能
+   - 公開する前に確認すること（公開先の決まり、使う素材の決まりなど）
+   - まだ決まっていないこと
+   ※メモにないアイデアを足すときは【提案】と書いて区別する。「必ず人気が出る」など、成功を約束する言い方はしない
+4. タイトル案から私が1つ選んだら、そのタイトルでフォルダを作る。
+   企画メモごと、その中に「01_企画書.md」として保存する
+   （これから作るファイルは、すべてこのフォルダに入れていく）` },
+
+    { tab: "設計図", file: "02_設計図.md",
+      desc: "企画書をもとに、画面・遊ぶ流れ・調整する数字・「できたと言える条件」をまとめます。",
+      build: () => `ゲームのフォルダの中にある「01_企画書.md」を読んでください。
+（ゲームのフォルダが複数見つかったら、どのゲームの続きか私に確認してください）
+これから作るファイルも、すべて同じフォルダに保存してください。
+私はプログラミングの知識がありません。このゲームの「設計図」を作ってください。
+
+【設計図に入れること】※すべて専門用語なしの日本語で
+1. このゲームは何をするものか（3行以内）
+2. 画面の一覧と、それぞれの画面に何があるか（タイトル画面・遊ぶ画面・結果画面など。ボタン・表示する数字も）
+3. 遊ぶ流れ（開く → 何をする → 何が起きる、を順番に）
+4. ルールと数字：速さ・数・時間・点数など、あとで調整したい数字の一覧と、最初の値
+5. 覚えておくデータ（最高記録など。なければ「なし」）
+6. ★機能ごとの「できたと言える条件」
+   （例：「スタートを押すとゲームが始まる」「敵に当たると結果画面が出る」「スマホでも指で操作できる」「もう一度を押すと最初から遊べる」）
+   ＝あとで完成チェックに使うので、目で見て確認できる形で書く
+7. 作り方：${techNote()}
+${patternNote(true)}
+【ルール】
+- 01_企画書.mdに書いてあることを、もう一度私に聞かない（二度聞き禁止）
+- 読み取れないこと・決められないことは、勝手に決めずに私に質問する。
+  質問は1つずつ・選択肢で。数に上限はないが、埋まったらすぐ終える
+- 機能を盛りすぎない。「まず最後まで遊べる最小限」で設計する。
+  それ以外は「あとで足せる機能」として別枠にメモしておく
+- 設計図ができたら、私に分かる言葉で説明して、私が「OK」と言ってから「02_設計図.md」に保存する` },
+
+    { tab: "デザイン", file: "03_デザイン見本.html ／ 03_デザイン.md",
+      desc: "遊ぶ画面を、デザインだけ変えて3パターン作ります。見比べて、1つ選びます。",
+      build: () => `ゲームのフォルダの中にある「02_設計図.md」を読んでください。
+これから作るファイルも、同じフォルダに保存してください。
+このゲームのデザイン案を3つ、実物で見せてください。
+
+【やること】
+1. ゲームの遊ぶ画面を、デザインだけ変えて3パターン作る
+   - 案A：シンプルで見やすい
+   - 案B：暗めでかっこいい
+   - 案C：明るくて楽しい
+   （このゲームにもっと合う方向があれば入れ替えてOK。ただし必ず3案。企画書の「見た目・雰囲気」も参考にする）
+   ${state.dim === "3D" ? "（3Dのゲームなので、色・光の当たり方・床や背景の雰囲気が分かる見本にする）" : ""}
+2. 3案を1つのファイル「03_デザイン見本.html」にまとめて保存し、開き方を教える
+3. 私が「A」「B」「C」で選んだら、選んだデザインの特徴（色・文字の形・ボタンの形・背景）を「03_デザイン.md」にメモする
+
+【ルール】
+- 見本は見た目の確認用。ゲームはまだ動かなくていい
+- 点数や残り時間などの数字は、見本の値でいい
+- 画像ファイルは使わず、色・図形・絵文字で表現する
+- 文字は大きめで読みやすく。スマホでも読める前提で` },
+
+    { tab: "完成", file: "game.html",
+      desc: "設計図とデザインをもとにゲームを完成させます。「できたと言える条件」を1つずつ確かめてから報告させます。",
+      build: () => `ゲームのフォルダの中にある「02_設計図.md」と「03_デザイン.md」を読んで、
+ゲームを完成させてください。game.html も同じフォルダに保存してください。
+
+【作り方のルール】
+- 「game.html」という1つのファイルだけで完結させる。
+  登録・ログイン・外部への通信が必要な作りにはしない
+- 作り方：${techNote()}
+${state.dim === "3D"
+  ? "  three.js は <script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"></" + "script> の1行で読み込む"
+  : "  絵は canvas（ブラウザの絵を描く場所）で描く"}
+- 画像ファイル・音のファイルは使わない。絵は色・図形・絵文字、効果音はブラウザの音を作る機能で作る（最初に画面を押したあとで鳴らし始める）。音のオン・オフボタンを付ける
+- パソコン（マウス・キーボード）とスマホ（指）の両方で遊べるようにする。スマホでは、画面が拡大したり、ずれたりしないようにする
+- 画面の流れは、タイトル → 遊ぶ → 結果 →「もう一度」
+- 速さ・数・時間など調整したい数字は、ファイルの一番上にまとめ、それぞれに「ここを変えると何が変わるか」を日本語で書いておく
+- 覚えておくデータ（最高記録など）は、ブラウザを閉じても消えないようにする
+- 画面の文字はすべて日本語。専門用語なし
+${patternNote(true)}
+【完成の条件】★ここが一番大事
+「できました」と言う前に、次を自分で確認して、結果を報告してください：
+1. 02_設計図.mdの「できたと言える条件」を、1つずつ実際に確かめて ○× を付ける
+2. 実際に開いて、エラーが出ないか
+3. タイトルから結果画面まで最後まで遊べて、「もう一度」で最初から遊べるか
+4. スマホくらいの小さい画面でも、表示がはみ出さず、指で操作できるか
+5. 最高記録などを入れて、いったん閉じて、もう一度開いても残っているか（覚えておくデータがある場合のみ）
+全部 ○ になるまで自分で直してから、報告してください。
+
+最後に、私が次にやることを1行で教えてください（例：game.htmlをダブルクリックして開く）。` }
+  ];
+
+  // ---------- Webアプリの指示文（4段階） ----------
+  function appNote() {
+    const note = val("app_note");
+    return note ? `
+【最初に伝えておくこと】
+${note}
+（ここから面談を始めてください。ここに書いたことも、面談のルールどおり言い換えて確認してください）
+` : "";
+  }
+
+  const APP_STAGES = [
+    { tab: "面談", file: "01_アプリ案.md",
+      desc: "AIが1つずつ質問して、あなたが困っていることを聞き出します。アプリ案を3つ出してもらい、1つ選ぶとアプリのフォルダができます。",
+      build: () => `あなたは、私専用のアプリを一緒に考える企画のプロです。
+私はプログラミングの知識がありません。専門用語は使わないでください。
+
+これから私に面談をして、「私が作るべきアプリ」を1つ決めてください。
+ゴールは、あなたが私の代わりにアプリを企画できるくらい、私のことを分かることです。
+${appNote()}
+【面談で必ず手に入れる情報】※全部そろうまで面談を終えないでください
+1. 場面：私が困っている・望んでいることが、実際に起きた直近の1回
+   （いつ・どこで・何をしていて・何が嫌だったか／何ができたら嬉しかったか）
+2. いまの対処：今はそれをどうやってしのいでいるか
+3. 頻度：それはどのくらいの頻度で起きるか
+4. 成功の形：アプリが何をしてくれたら「解決した」と言えるか
+5. 使う場面：どこで・どの端末で使うか（パソコン／スマホ／両方）
+6. 優先順位：絶対に外せないこと1つ と、あったら嬉しい程度のこと
+
+【深掘りのルール】
+- 質問は1つずつ。選択肢を出せる質問ツールがあれば使う
+- 私の答えが曖昧なとき（「なんとなく」「いろいろ」「たまに」など）は、
+  次に進まず、その場で掘り下げる。特に「最近あった実際の1回」を話させる
+- 情報が1つ手に入るたびに「つまり◯◯ということですね」と言い換えて確認する。
+  私が「そう」と言うまで、その情報を確定にしない
+- 質問の数に上限はない。ただし、そろったのにダラダラ聞き続けるのは禁止。
+  6つの情報がそろった時点で、すぐ次へ進む
+- 「どんなアプリが欲しいですか」と聞くのは禁止。
+  アプリの形を考えるのはあなたの仕事。私は自分のことだけ話す
+
+【面談が終わったら】
+1. 集めた情報を「面談メモ」として見せる（6項目を私の言葉で）
+2. 抜けや思い込みがないか自分で点検する。怪しければ追加で1〜2問
+3. 私に合うアプリ案を3つ出す。それぞれ：
+   - 名前（仮）
+   - 何をしてくれるか（2行）
+   - さっきの「場面」がどう変わるか（1行）
+   - 作りやすさ（★1〜3）
+4. あなたのおすすめ1つと、その理由を1行
+5. 私が選んだら、アプリの名前でフォルダを作る。
+   面談メモごと、その中に「01_アプリ案.md」として保存する
+   （これから作るファイルは、すべてこのフォルダに入れていく）` },
+
+    { tab: "設計図", file: "02_設計図.md",
+      desc: "アプリ案をもとに、画面・使う流れ・記録するもの・「できたと言える条件」をまとめます。",
+      build: () => `アプリのフォルダの中にある「01_アプリ案.md」を読んでください。
+（アプリのフォルダが複数見つかったら、どのアプリの続きか私に確認してください）
+これから作るファイルも、すべて同じフォルダに保存してください。
+私はプログラミングの知識がありません。このアプリの「設計図」を作ってください。
+
+【設計図に入れること】※すべて専門用語なしの日本語で
+1. このアプリは何をするものか（3行以内）
+2. 画面に何があるか（開いたときに見えるもの・ボタン・入力欄）
+3. 使う流れ（開く → 何をする → 何が起きる、を順番に）
+4. 覚えておくデータ（何を記録するか。消えたら困るものはどれか）
+5. ★機能ごとの「できたと言える条件」
+   （例：「記録ボタンを押すと一覧に1行増える」「閉じてもう一度開いても記録が残っている」）
+   ＝あとで完成チェックに使うので、目で見て確認できる形で書く
+6. アプリのタイプをあなたが判定する：
+   A「アプリ型」＝ブラウザで開く1枚のファイルで完結（あとでスマホでも使える）
+   B「道具型」＝パソコンの中で動かす（動画・音声・大量のファイルを処理する場合）
+   どちらか＋理由を1行
+
+【ルール】
+- 01_アプリ案.mdに書いてあることを、もう一度私に聞かない（二度聞き禁止）
+- 読み取れないこと・決められないことは、勝手に決めずに私に質問する。
+  質問は1つずつ・選択肢で。数に上限はないが、埋まったらすぐ終える
+- 機能を盛りすぎない。「まず毎日使える最小限」で設計する。
+  それ以外は「あとで足せる機能」として別枠にメモしておく
+- 設計図ができたら、私に分かる言葉で説明して、私が「OK」と言ってから「02_設計図.md」に保存する` },
+
+    { tab: "デザイン", file: "03_デザイン見本.html ／ 03_デザイン.md",
+      desc: "メイン画面を、デザインだけ変えて3パターン作ります。見比べて、1つ選びます。",
+      build: () => `アプリのフォルダの中にある「02_設計図.md」を読んでください。
+これから作るファイルも、同じフォルダに保存してください。
+このアプリのデザイン案を3つ、実物で見せてください。
+
+【やること】
+1. アプリのメイン画面を、デザインだけ変えて3パターン作る
+   - 案A：白ベースで清潔・シンプル
+   - 案B：ダークで集中できる
+   - 案C：明るくて楽しい
+   （このアプリにもっと合う方向があれば入れ替えてOK。ただし必ず3案）
+2. 3案を1つのファイル「03_デザイン見本.html」にまとめて保存し、開き方を教える
+3. 私が「A」「B」「C」で選んだら、選んだデザインの特徴を「03_デザイン.md」にメモする
+
+【ルール】
+- 見本は見た目の確認用。ボタンはまだ動かなくていい
+- 文字は大きめで読みやすく。スマホでも読める前提で` },
+
+    { tab: "完成", file: "app.html",
+      desc: "設計図とデザインをもとにアプリを完成させます。「できたと言える条件」を1つずつ確かめてから報告させます。",
+      build: () => `アプリのフォルダの中にある「02_設計図.md」と「03_デザイン.md」を読んで、
+アプリを完成させてください。app.html も同じフォルダに保存してください。
+
+【作り方のルール】
+- アプリ型なら：「app.html」という1つのファイルだけで完結させる。
+  登録・ログイン・外部への通信が必要な作りにはしない
+- 記録したデータは、ブラウザを閉じても消えないようにする
+- 道具型なら：動かすのに必要なものはあなたが全部そろえて、
+  最後に「これを打てば動く」という起動のひと言を教える
+- 画面の文字はすべて日本語。専門用語なし
+
+【完成の条件】★ここが一番大事
+「できました」と言う前に、次を自分で確認して、結果を報告してください：
+1. 02_設計図.mdの「できたと言える条件」を、1つずつ実際に確かめて ○× を付ける
+2. 実際に開いて（動かして）、エラーが出ないか
+3. データを入れて、いったん閉じて、もう一度開いても残っているか（アプリ型のみ）
+全部 ○ になるまで自分で直してから、報告してください。
+
+最後に、私が次にやることを1行で教えてください（例：app.htmlをダブルクリックして開く）。` }
+  ];
+
+  const stages = () => state.mode === "game" ? GAME_STAGES : APP_STAGES;
+
+  // ---------- 型のカードを作る ----------
+  const patBox = $("patterns");
+  [...new Set(PATTERNS.map(p => p.cat))].forEach(cat => {
+    const wrap = document.createElement("div");
+    const label = document.createElement("p");
+    label.className = "pat-cat";
+    label.textContent = cat;
+    const row = document.createElement("div");
+    row.className = "pat-row";
+    PATTERNS.filter(p => p.cat === cat).forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pat";
+      b.dataset.id = p.id;
+      b.setAttribute("aria-pressed", "false");
+      const name = document.createElement("b");
+      name.textContent = p.name;
+      const sub = document.createElement("span");
+      sub.textContent = p.short;
+      b.append(name, sub);
+      b.addEventListener("click", () => choosePattern(p.id, true));
+      row.appendChild(b);
+    });
+    wrap.append(label, row);
+    patBox.appendChild(wrap);
+  });
+  $("pat-free").addEventListener("click", () => choosePattern("", false));
+
+  function choosePattern(id, fill) {
+    state.pattern = id;
+    document.querySelectorAll(".pat").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"));
+    $("pat-free").setAttribute("aria-pressed", id ? "false" : "true");
+    const p = patternById(id);
+    if (p && fill) {
+      Object.entries(p.fill).forEach(([k, v]) => { $(k).value = v; });
+      $("msg").textContent = `「${p.name}」の例を入れました。自分のアイデアに書き換えてください。`;
+    } else if (!id && fill !== null) {
+      $("msg").textContent = "型を使わずに作ります。メモを自由に書いてください。";
+    }
+    update();
+  }
+
+  // ---------- 切り替え ----------
+  document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false"));
+    document.querySelectorAll("[data-for-mode]").forEach(el => { el.hidden = el.dataset.forMode !== mode; });
+    $("msg").textContent = "";
+    update();
+  }
+  $("dims").addEventListener("click", e => {
+    const b = e.target.closest(".dim");
+    if (!b) return;
+    state.dim = b.dataset.dim;
+    document.querySelectorAll(".dim").forEach(d => d.setAttribute("aria-pressed", d === b ? "true" : "false"));
+    update();
+  });
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    state.stage = Number(t.dataset.stage);
+    update();
+  }));
+
+  // ---------- 入力のヘルパー ----------
+  document.querySelectorAll(".chips[data-for]").forEach(box => {
+    box.addEventListener("click", e => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      $(box.dataset.for).value = chip.textContent;
+      update();
+    });
+  });
+  document.addEventListener("input", e => { if (e.target.matches("input, textarea")) update(); });
+
+  $("clear").addEventListener("click", () => {
+    const btn = $("clear");
+    if (btn.dataset.confirm !== "1") {
+      btn.dataset.confirm = "1";
+      btn.textContent = "本当に消す";
+      setTimeout(() => { btn.dataset.confirm = ""; btn.textContent = "メモを全部消す"; }, 3000);
+      return;
+    }
+    MEMO_FIELDS.forEach(id => { $(id).value = ""; });
+    btn.dataset.confirm = ""; btn.textContent = "メモを全部消す";
+    choosePattern("", null);
+    $("msg").textContent = "メモを消しました。";
+  });
+
+  // ---------- 表示と保存 ----------
+  function update() {
+    const all = stages();
+    const s = all[state.stage];
+    document.querySelectorAll(".tab").forEach((t, i) => {
+      t.setAttribute("aria-selected", i === state.stage ? "true" : "false");
+      t.querySelector(".tab-name").textContent = all[i].tab;
+    });
+    $("stage-desc").textContent = s.desc;
+    $("stage-file").innerHTML = "";
+    $("stage-file").append("AIが作るファイル：");
+    const code = document.createElement("code");
+    code.textContent = s.file;
+    $("stage-file").appendChild(code);
+    const text = s.build();
+    $("prompt").value = text;
+    $("meta").textContent = `${state.stage + 1} / 4 ・ ${text.length.toLocaleString()} 文字`;
+    persist();
+  }
+
+  function persist() {
+    try {
+      const inputs = {};
+      SAVE_FIELDS.forEach(id => { inputs[id] = $(id).value; });
+      localStorage.setItem(STORE_KEY, JSON.stringify({ inputs, pattern: state.pattern, mode: state.mode, dim: state.dim }));
+    } catch (e) {}
+  }
+  function restore() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) {}
+    if (!data) {
+      // 前のバージョンのメモを引き継ぐ
+      try {
+        const old = JSON.parse(localStorage.getItem(OLD_KEY) || "null");
+        if (old && old.inputs) data = { inputs: old.inputs };
+      } catch (e) {}
+    }
+    if (!data) return false;
+    SAVE_FIELDS.forEach(id => { if (typeof data.inputs?.[id] === "string") $(id).value = data.inputs[id]; });
+    if (data.dim === "3D" || data.dim === "2D") {
+      state.dim = data.dim;
+      document.querySelectorAll(".dim").forEach(d => d.setAttribute("aria-pressed", d.dataset.dim === data.dim ? "true" : "false"));
+    }
+    if (typeof data.pattern === "string") choosePattern(data.pattern, null);
+    if (data.mode === "app") setMode("app");
+    $("msg").textContent = "";
+    return true;
+  }
+
+  // ---------- コピー・保存 ----------
+  const downloadsPromise = window.claude?.use ? window.claude.use("downloads") : Promise.resolve(null);
+  downloadsPromise.then(d => { if (d) $("save-prompt").hidden = false; });
+
+  async function copyText(text, btn, selectEl) {
+    const original = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = "コピーしました";
+    } catch (e) {
+      if (selectEl) { selectEl.focus(); selectEl.select(); btn.textContent = "選択しました。Ctrl+Cでコピー"; }
+      else btn.textContent = "コピーできませんでした";
+    }
+    setTimeout(() => { btn.textContent = original; }, 2000);
+  }
+  $("copy").addEventListener("click", () => copyText($("prompt").value, $("copy"), $("prompt")));
+
+  async function saveFile(filename, data, btn) {
+    const downloads = await downloadsPromise;
+    if (!downloads) return;
+    const original = btn.textContent;
+    try {
+      await downloads.save({ filename, data });
+      btn.textContent = "保存しました";
+    } catch (err) {
+      if (err?.code === "declined") return;
+      btn.textContent = "保存できませんでした";
+    }
+    setTimeout(() => { btn.textContent = original; }, 2000);
+  }
+  $("save-prompt").addEventListener("click", () => {
+    const kind = state.mode === "game" ? "ゲーム" : "アプリ";
+    saveFile(`${kind}_${state.stage + 1}_${stages()[state.stage].tab}の指示文.txt`, $("prompt").value, $("save-prompt"));
+  });
+
+  // ---------- 前のバージョンで作った画面・試作品（消さずに残す） ----------
+  function showLegacy() {
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem(OLD_KEY) || "null"); } catch (e) {}
+    const items = [
+      { key: "proto", name: "試作品（ゲーム）", file: "試作品.html" },
+      { key: "screen", name: "画面イメージ", file: "画面イメージ.html" },
+      { key: "plan", name: "企画書", file: "企画書.md" }
+    ].filter(it => old?.results?.[it.key]);
+    if (!items.length) return;
+    const listEl = $("legacy-list");
+    items.forEach(it => {
+      const code = old.results[it.key];
+      const row = document.createElement("div");
+      row.className = "legacy-item";
+      const name = document.createElement("strong");
+      name.textContent = it.name;
+      row.appendChild(name);
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.textContent = it.key === "plan" ? "文章をコピー" : "コードをコピー";
+      copyBtn.addEventListener("click", () => copyText(code, copyBtn, null));
+      row.appendChild(copyBtn);
+
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "primary";
+      saveBtn.textContent = it.file.endsWith(".md") ? ".mdで保存" : ".htmlで保存";
+      saveBtn.hidden = true;
+      downloadsPromise.then(d => { if (d) saveBtn.hidden = false; });
+      saveBtn.addEventListener("click", () => saveFile(it.file, code, saveBtn));
+      row.appendChild(saveBtn);
+
+      if (it.key !== "plan") {
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "ghost";
+        viewBtn.textContent = "ここで見る";
+        let frame = null;
+        viewBtn.addEventListener("click", () => {
+          if (frame) { frame.remove(); frame = null; viewBtn.textContent = "ここで見る"; return; }
+          frame = document.createElement("iframe");
+          frame.title = it.name;
+          frame.setAttribute("sandbox", "allow-scripts");
+          frame.srcdoc = code;
+          row.after(frame);
+          viewBtn.textContent = "閉じる";
+        });
+        row.appendChild(viewBtn);
+      }
+      listEl.appendChild(row);
+    });
+    $("legacy").hidden = false;
+  }
+
+  // ---------- はじめに ----------
+  if (!restore()) {
+    choosePattern("connect", true);
+    $("idea").value = "落ちてくる星をタップで集めて、星座を完成させるパズル";
+    $("msg").textContent = "入力例が入っています。型を選び直すか、メモを書き換えてください。";
+  }
+  showLegacy();
+  update();
+</script>
+</body>
+</html>
