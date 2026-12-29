@@ -10,6 +10,7 @@ Deep｜AIで副業を試す学生 が、AIツール（Antigravity・Claude）を
 |---|---|
 | `tools/game-plan-maker/` | ゲーム企画書メーカー。ゲームやWebアプリのメモから、AIに貼る指示文を作る |
 | `games/puzzle-monsters/` | パズルモンスターズ。ブロックをそろえてモンスターと戦うパズルRPG（PLiCyでも公開中：https://plicy.net/GamePlay/240145） |
+| `games/sorawatari/` | 空渡り（仮）。空に浮かぶ島を、滑空と風で渡る3Dアクション（Unity・Windows 用。紹介ページから zip で入手） |
 
 ## ルール
 
